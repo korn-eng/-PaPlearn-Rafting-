@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: 'Prompt', sans-serif; padding: 20px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+    button { background: #F97316; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px; }
+    button:hover { background: #EA580C; }
+    .cancel-btn { background: #6B7280; }
+    .cancel-btn:hover { background: #4B5563; }
+  </style>
+</head>
+<body>
+  <h3>เพิ่มคิวว่าง (วันที่เลือก)</h3>
+  
+  <div class="form-group">
+    <label for="date">วันที่:</label>
+    <input type="date" id="date" required>
+  </div>
+  
+  <div class="form-group">
+    <label for="time">เวลา:</label>
+    <select id="time" required>
+      <option value="">เลือกเวลา</option>
+      <option value="09:00">09:00</option>
+      <option value="10:00">10:00</option>
+      <option value="11:00">11:00</option>
+      <option value="13:00">13:00</option>
+      <option value="14:00">14:00</option>
+      <option value="15:00">15:00</option>
+      <option value="16:00">16:00</option>
+    </select>
+  </div>
+  
+  <div class="form-group">
+    <label for="count">จำนวนคิว:</label>
+    <input type="number" id="count" min="1" max="20" value="1" required>
+  </div>
+  
+  <button onclick="submitForm()">เพิ่มคิวว่าง</button>
+  <button class="cancel-btn" onclick="google.script.host.close()">ยกเลิก</button>
+
+  <script>
+    function submitForm() {
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const count = document.getElementById('count').value;
+      
+      if (!date || !time || !count) {
+        alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+        return;
+      }
+      
+      // แปลงวันที่เป็นรูปแบบ dd/MM/yyyy
+      const dateObj = new Date(date);
+      const formattedDate = dateObj.getDate().toString().padStart(2, '0') + '/' + 
+                          (dateObj.getMonth() + 1).toString().padStart(2, '0') + '/' + 
+                          dateObj.getFullYear();
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          alert('เพิ่มคิวว่างเรียบร้อยแล้ว');
+          google.script.host.close();
+        })
+        .withFailureHandler(function(error) {
+          alert('เกิดข้อผิดพลาด: ' + error.message);
+        })
+        .addAvailableQueues(formattedDate, time, parseInt(count));
+    }
+  </script>
+</body>
+</html>
